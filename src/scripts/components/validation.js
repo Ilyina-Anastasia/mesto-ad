@@ -26,8 +26,8 @@ const checkInputValidity = (formElement, inputElement, settings) => {
   }
 };
 
-const hasInvalidInput = (inputList) => {
-  return inputList.some((inputElement) => !inputElement.validity.valid);
+const hasInvalidInput = (inputs) => {
+  return inputs.some((inputElement) => !inputElement.validity.valid);
 };
 
 const disableSubmitButton = (buttonElement, settings) => {
@@ -40,8 +40,8 @@ const enableSubmitButton = (buttonElement, settings) => {
   buttonElement.disabled = false;
 };
 
-const toggleButtonState = (inputList, buttonElement, settings) => {
-  if (hasInvalidInput(inputList)) {
+const toggleButtonState = (inputs, buttonElement, settings) => {
+  if (hasInvalidInput(inputs)) {
     disableSubmitButton(buttonElement, settings);
   } else {
     enableSubmitButton(buttonElement, settings);
@@ -49,24 +49,27 @@ const toggleButtonState = (inputList, buttonElement, settings) => {
 };
 
 const setEventListeners = (formElement, settings) => {
-  const inputList = Array.from(formElement.querySelectorAll(settings.inputSelector));
+  const inputs = Array.from(formElement.querySelectorAll(settings.inputSelector));
+  if (inputs.length === 0) return;
   const buttonElement = formElement.querySelector(settings.submitButtonSelector);
 
-  toggleButtonState(inputList, buttonElement, settings);
+  toggleButtonState(inputs, buttonElement, settings);
 
-  inputList.forEach((inputElement) => {
+  inputs.forEach((inputElement) => {
     inputElement.addEventListener("input", () => {
       checkInputValidity(formElement, inputElement, settings);
-      toggleButtonState(inputList, buttonElement, settings);
+      toggleButtonState(inputs, buttonElement, settings);
     });
   });
 };
 
 const clearValidation = (formElement, settings) => {
-  const inputList = Array.from(formElement.querySelectorAll(settings.inputSelector));
+  const inputs = Array.from(formElement.querySelectorAll(settings.inputSelector));
+  if (inputs.length === 0) return;
   const buttonElement = formElement.querySelector(settings.submitButtonSelector);
 
-  inputList.forEach((inputElement) => {
+  inputs.forEach((inputElement) => {
+    inputElement.setCustomValidity("");
     hideInputError(formElement, inputElement, settings);
   });
 
